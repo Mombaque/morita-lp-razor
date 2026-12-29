@@ -1,3 +1,4 @@
+import { createPhotoPile } from './chat-photos.js';
 import { clearSession, hasSession, restoreSession, sendMessage, submitRequest } from './chat-session.js';
 import { formatPhone, isValidPhone } from './phone.js';
 
@@ -169,6 +170,7 @@ function showConversation(conversation) {
   elements.log.replaceChildren();
   conversation.messages.forEach(message => {
     addMessage(message.role, message.content);
+    addPhotos(message);
     if (message.role === 'user') state.customerMessages.push(message.content);
   });
 
@@ -196,13 +198,14 @@ function sendFromInput() {
 }
 
 function ask(text) {
-  if (state.busy || state.submitted) return;
+  if (state.busy || state.submitted) return false;
   if (state.customerMessages.length === 0) dispatch('morita:chat-start');
 
   elements.suggestions.replaceChildren();
   state.customerMessages.push(text);
   addMessage('user', text);
   deliver(createId(), text);
+  return true;
 }
 
 async function deliver(messageId, text) {
@@ -213,6 +216,7 @@ async function deliver(messageId, text) {
     const turn = await sendMessage(messageId, text);
     typing.remove();
     addMessage('assistant', turn.message.content);
+    addPhotos(turn.message);
     showConfirmation(turn);
   } catch (error) {
     typing.remove();
@@ -342,6 +346,13 @@ function addMessage(role, text) {
   elements.log.append(message);
   scrollToEnd();
   return message;
+}
+
+function addPhotos({ models = [] }) {
+  const pile = createPhotoPile(models, ask);
+  if (!pile) return;
+  elements.log.append(pile);
+  scrollToEnd();
 }
 
 function addTyping() {
