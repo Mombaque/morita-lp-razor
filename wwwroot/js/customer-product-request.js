@@ -1,4 +1,5 @@
 import { ADULT_KIMONO_SIZE_CHART, KIDS_KIMONO_SIZE_CHART, suggestKimonoSize } from './kimono-size.js';
+import { formatPhone, isValidPhone } from './phone.js';
 
 const API_BASE_URL = window.API_BASE_URL || (window.location.hostname === 'localhost'
   ? 'http://localhost:5001'
@@ -1190,22 +1191,6 @@ function getItemDetails(key) {
 
 function setItemDetails(key, details) {
   state.data[FIELD.productDetails] = { ...(state.data[FIELD.productDetails] || {}), [key]: details };
-}
-
-function formatPhone(value) {
-  let digits = String(value).replace(/\D/g, '');
-  if (digits.startsWith('55') && digits.length > 11) digits = digits.slice(2);
-  digits = digits.slice(0, 11);
-
-  if (digits.length <= 2) return digits ? `(${digits}` : '';
-  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-}
-
-function isValidPhone(value) {
-  const digits = formatPhone(value).replace(/\D/g, '');
-  return digits.length === 10 || digits.length === 11;
 }
 
 function escapeHtml(value) {

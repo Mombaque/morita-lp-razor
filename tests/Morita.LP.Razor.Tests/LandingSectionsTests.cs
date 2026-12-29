@@ -28,6 +28,8 @@ public sealed class LandingSectionsTests : IClassFixture<WebApplicationFactory<P
         Assert.Contains("class=\"faq-section\"", html);
         Assert.Contains("data-track-event=\"whatsapp_team_click\"", html);
         Assert.Contains("class=\"nav-cta\"", html);
+        Assert.Contains("/js/chat-assistant.js", html);
+        Assert.Contains("/css/chat.css", html);
     }
 
     [Theory]

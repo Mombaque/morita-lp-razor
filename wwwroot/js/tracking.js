@@ -132,6 +132,19 @@ document.addEventListener('morita:lead', (event) => {
   sendContactConversion();
 });
 
+document.addEventListener('morita:chat-start', () => {
+  const payload = {
+    event_category: getPageCategory(),
+    page_path: window.location.pathname,
+    page_title: document.title,
+    destination_url: '',
+  };
+
+  pushDataLayerEvent('chat_start', payload);
+  sendGtagEvent('chat_start', payload);
+  sendWebsiteUsageEvent('chat_start', payload);
+});
+
 document.addEventListener('morita:request-step', (event) => {
   const detail = event.detail || {};
   const payload = {
