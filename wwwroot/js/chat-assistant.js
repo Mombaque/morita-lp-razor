@@ -30,6 +30,7 @@ const ERRORS = {
 const state = {
   busy: false,
   loaded: false,
+  opener: null,
   submitted: false,
   confirmation: null,
   customerMessages: [],
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function renderWidget() {
   return `
-    <button class="chat-launcher" type="button" aria-expanded="false" aria-controls="chat-assistant" data-track-event="chat_open" data-track-category="chat">
+    <button class="chat-launcher" type="button" data-chat-open aria-expanded="false" aria-controls="chat-assistant" data-track-event="chat_open" data-track-category="chat">
       <i class="fas fa-comments" aria-hidden="true"></i>
       <span>Tirar dúvidas</span>
     </button>
@@ -85,7 +86,10 @@ function renderWidget() {
 }
 
 function bindEvents() {
-  elements.launcher.addEventListener('click', openChat);
+  document.addEventListener('click', event => {
+    const opener = event.target instanceof Element ? event.target.closest('[data-chat-open]') : null;
+    if (opener) openChat(opener);
+  });
   elements.root.querySelector('[data-chat-close]').addEventListener('click', closeChat);
   elements.root.querySelector('[data-chat-restart]').addEventListener('click', restartChat);
   elements.root.addEventListener('keydown', event => {
@@ -111,7 +115,8 @@ function bindEvents() {
   });
 }
 
-async function openChat() {
+async function openChat(opener) {
+  state.opener = opener;
   elements.root.hidden = false;
   elements.launcher.setAttribute('aria-expanded', 'true');
   document.body.classList.add('chat-open');
@@ -124,7 +129,7 @@ function closeChat() {
   elements.root.hidden = true;
   elements.launcher.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('chat-open');
-  elements.launcher.focus();
+  state.opener?.focus();
 }
 
 async function loadConversation() {

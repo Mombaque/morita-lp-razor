@@ -44,6 +44,16 @@ public sealed class LandingSectionsTests : IClassFixture<WebApplicationFactory<P
     }
 
     [Fact]
+    public async Task Home_hero_leads_with_the_chat()
+    {
+        var html = await _factory.CreateClient().GetStringAsync("/");
+        var hero = Regex.Match(html, "<div class=\"hero-actions\">.*?</div>", RegexOptions.Singleline).Value;
+
+        Assert.Contains("data-chat-open", hero);
+        Assert.DoesNotContain("data-request-open", hero);
+    }
+
+    [Fact]
     public async Task Faq_structured_data_is_valid_json_matching_visible_questions()
     {
         var html = await _factory.CreateClient().GetStringAsync("/");

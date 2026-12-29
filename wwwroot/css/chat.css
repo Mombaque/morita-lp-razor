@@ -16,6 +16,22 @@
   z-index: 20;
 }
 
+.site .hero-actions .chat-hero-cta {
+  background: var(--color-accent);
+  box-shadow: 0 0 28px rgba(60, 249, 174, 0.22);
+  color: var(--color-accent-ink);
+}
+
+.site .hero-actions .whatsapp-outline {
+  background: transparent;
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.site .hero-actions .whatsapp-outline:hover {
+  background: var(--color-accent-soft);
+}
+
 .chat-panel {
   background: #080808;
   border: 1px solid var(--color-border-strong);

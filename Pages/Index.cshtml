@@ -46,14 +46,14 @@
         <h1 id="home-title">Equipamentos certos para o seu treino em Sorocaba</h1>
         <p class="hero-lead">Jiu-Jitsu e Muay Thai com atendimento direto para escolher tamanho, modelo e disponibilidade, seja para começar, treinar melhor ou competir.</p>
         <div class="hero-actions">
-          <a class="button whatsapp primary-cta" href="@WhatsAppLink.Chat("Olá! Vim do site da Morita e gostaria de falar com alguém sobre os produtos.")" target="_blank" rel="noopener noreferrer" aria-label="Conversar com a Morita no WhatsApp" data-track-event="whatsapp_catalog_click" data-track-category="home">
+          <button class="button chat-hero-cta" type="button" data-chat-open data-track-event="chat_open" data-track-category="home">
+            <i class="fas fa-comments" aria-hidden="true"></i>
+            Tirar dúvidas agora
+          </button>
+          <a class="button whatsapp-outline" href="@WhatsAppLink.Chat("Olá! Vim do site da Morita e gostaria de falar com alguém sobre os produtos.")" target="_blank" rel="noopener noreferrer" aria-label="Conversar com a Morita no WhatsApp" data-track-event="whatsapp_catalog_click" data-track-category="home">
             <i class="fab fa-whatsapp"></i>
             Falar no WhatsApp
           </a>
-          <button class="button request-hero-cta" type="button" data-request-open data-track-event="customer_product_request_open" data-track-category="home">
-            <i class="fas fa-magnifying-glass"></i>
-            Encontrar meu tamanho
-          </button>
           <a class="button instagram secondary-cta" href="@StoreInfo.InstagramUrl" target="_blank" rel="noopener noreferrer" aria-label="Abrir Instagram da Morita" data-track-event="instagram_click" data-track-category="home">
             <i class="fab fa-instagram"></i>
             Instagram
