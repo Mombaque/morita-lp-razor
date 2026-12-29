@@ -74,7 +74,7 @@ function openViewer(slides, onPick) {
     find('.chat-viewer-count').textContent = `${current + 1} de ${slides.length}`;
     find('.chat-viewer-model strong').textContent = model.name;
     find('.chat-viewer-model span').textContent = model.price ? `a partir de ${PRICE_FORMAT.format(model.price)}` : '';
-    find('.chat-viewer-model small').textContent = [model.category, describeSizes(model.sizes)].filter(Boolean).join(' · ');
+    find('.chat-viewer-model small').textContent = model.category || '';
     thumbs.forEach((thumb, index) => thumb.setAttribute('aria-current', String(index === current)));
     const strip = find('.chat-viewer-thumbs');
     strip.scrollLeft = thumbs[current].offsetLeft - (strip.clientWidth - thumbs[current].offsetWidth) / 2;
@@ -104,14 +104,8 @@ function openViewer(slides, onPick) {
   showCurrent();
 }
 
-function createPickMessage({ name, category, sizes }) {
-  const product = [category, name].filter(Boolean).join(' ');
-  return sizes.length === 1 ? `Quero este: ${product}, tamanho ${sizes[0]}` : `Quero este: ${product}`;
-}
-
-function describeSizes(sizes) {
-  if (sizes.length === 0) return '';
-  return `${sizes.length === 1 ? 'tamanho' : 'tamanhos'} ${sizes.join(', ')}`;
+function createPickMessage({ name, category }) {
+  return `Quero este: ${[category, name].filter(Boolean).join(' ')}`;
 }
 
 function createImage({ photo }, alt) {
