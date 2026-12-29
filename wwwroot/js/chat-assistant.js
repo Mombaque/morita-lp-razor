@@ -9,7 +9,7 @@ const CONFLICT_STATUS = 409;
 const CONFIRMATION_ACTION = 'Confirmation';
 const SUBMITTED_STATUS = 'Submitted';
 
-const WELCOME = 'Olá! Sou o assistente virtual da Morita. Posso ajudar com marcas, preços, tamanhos e cores. O que você procura?';
+const WELCOME = 'Olá! Sou o assistente virtual da Morita. O que você procura?';
 
 const SUGGESTIONS = {
   'jiu-jitsu': ['Quais marcas de kimono vocês têm?', 'Qual tamanho de kimono eu uso?', 'Tem kimono infantil?', 'Quanto custa uma rashguard?'],
@@ -332,7 +332,7 @@ function showFormError(form, message) {
 function showSubmitted() {
   state.submitted = true;
   elements.composer.hidden = true;
-  addMessage('assistant', 'Pedido recebido! A equipe da Morita vai confirmar tamanho, disponibilidade e valor pelo seu WhatsApp.');
+  addMessage('assistant', 'Pedido recebido! A equipe vai te chamar no WhatsApp.');
 }
 
 function addMessage(role, text) {
