@@ -8,7 +8,12 @@ const WHATSAPP_CONTEXT_MAX_LENGTH = 500;
 const RATE_LIMIT_STATUS = 429;
 const CONFLICT_STATUS = 409;
 const CONFIRMATION_ACTION = 'Confirmation';
+const REQUEST_SAVED_ACTION = 'RequestSaved';
 const SUBMITTED_STATUS = 'Submitted';
+
+const SUBMITTED = 'Pedido recebido! A equipe vai te chamar no WhatsApp. Se quiser mudar algo, escreva aqui.';
+const TALK_TO_PERSON = 'Falar com uma pessoa';
+const CONTINUE_ON_WHATSAPP = 'Continuar no WhatsApp';
 
 const WELCOME = 'Olá! Sou o assistente virtual da Morita. O que você procura?';
 
@@ -52,6 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     input: find('.chat-composer textarea'),
     send: find('.chat-composer button'),
     whatsapp: find('[data-chat-whatsapp]'),
+    whatsappLabel: find('[data-chat-whatsapp] span'),
   };
   bindEvents();
 });
@@ -78,9 +84,9 @@ function renderWidget() {
         <textarea id="chat-message" rows="1" maxlength="${MESSAGE_MAX_LENGTH}" placeholder="Digite sua dúvida"></textarea>
         <button type="submit" aria-label="Enviar mensagem"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
       </form>
-      <p class="chat-notice">Ao enviar, você conversa com uma IA, que pode errar. Preços e tamanhos são confirmados pela equipe. <a href="/Privacidade" target="_blank" rel="noopener">Privacidade</a></p>
+      <p class="chat-notice">Ao enviar, você conversa com uma IA, que pode errar. A equipe confirma preços e tamanhos. Se você informar nome e WhatsApp, eles são usados para entrar em contato. <a href="/Privacidade" target="_blank" rel="noopener">Privacidade</a></p>
       <a class="chat-human" data-chat-whatsapp target="_blank" rel="noopener noreferrer" data-track-event="whatsapp_catalog_click" data-track-category="chat">
-        <i class="fab fa-whatsapp" aria-hidden="true"></i> Falar com uma pessoa
+        <i class="fab fa-whatsapp" aria-hidden="true"></i> <span>${TALK_TO_PERSON}</span>
       </a>
     </section>
   `;
@@ -174,8 +180,13 @@ function showConversation(conversation) {
     if (message.role === 'user') state.customerMessages.push(message.content);
   });
 
-  if (conversation.status === SUBMITTED_STATUS) showSubmitted();
-  else showConfirmation(conversation);
+  if (conversation.status !== SUBMITTED_STATUS) {
+    showConfirmation(conversation);
+    return;
+  }
+
+  markSubmitted();
+  addMessage('assistant', SUBMITTED);
 }
 
 function restartChat() {
@@ -184,7 +195,7 @@ function restartChat() {
   state.confirmation = null;
   state.customerMessages = [];
   state.submitted = false;
-  elements.composer.hidden = false;
+  elements.whatsappLabel.textContent = TALK_TO_PERSON;
   showWelcome();
   elements.input.focus();
 }
@@ -198,7 +209,7 @@ function sendFromInput() {
 }
 
 function ask(text) {
-  if (state.busy || state.submitted) return false;
+  if (state.busy) return false;
   if (state.customerMessages.length === 0) dispatch('morita:chat-start');
 
   elements.suggestions.replaceChildren();
@@ -217,7 +228,8 @@ async function deliver(messageId, text) {
     typing.remove();
     addMessage('assistant', turn.message.content);
     addPhotos(turn.message);
-    showConfirmation(turn);
+    if (turn.actionType === REQUEST_SAVED_ACTION) completeRequest(turn.draft?.items || []);
+    else showConfirmation(turn);
   } catch (error) {
     typing.remove();
     if (error.status === RATE_LIMIT_STATUS) addFailure(ERRORS.limit);
@@ -297,13 +309,8 @@ async function submitConfirmation(form) {
 
   try {
     await submitRequest(confirmation, { name, phone, idempotencySuffix: createIdempotencySuffix(name, phone) });
-    dispatch('morita:lead', {
-      modality: confirmation.items[0]?.modality,
-      itemCount: confirmation.items.length,
-      productTypes: [...new Set(confirmation.items.map(item => item.productType))].join(', '),
-    });
-    form.remove();
-    showSubmitted();
+    completeRequest(confirmation.items);
+    addMessage('assistant', SUBMITTED);
   } catch (error) {
     showFormError(form, error.status === CONFLICT_STATUS ? ERRORS.outdated : ERRORS.submit);
     button.disabled = false;
@@ -333,10 +340,21 @@ function showFormError(form, message) {
   error.hidden = !message;
 }
 
-function showSubmitted() {
+function completeRequest(items) {
+  removeConfirmation();
+  if (state.submitted) return;
+
+  markSubmitted();
+  dispatch('morita:lead', {
+    modality: items[0]?.modality,
+    itemCount: items.length,
+    productTypes: [...new Set(items.map(item => item.productType))].join(', '),
+  });
+}
+
+function markSubmitted() {
   state.submitted = true;
-  elements.composer.hidden = true;
-  addMessage('assistant', 'Pedido recebido! A equipe vai te chamar no WhatsApp.');
+  elements.whatsappLabel.textContent = CONTINUE_ON_WHATSAPP;
 }
 
 function addMessage(role, text) {
@@ -380,9 +398,9 @@ function addFailure(text, retry = null) {
 }
 
 function updateWhatsAppLink() {
-  const lines = ['Olá, Morita! Vim pelo chat do site.'];
+  const lines = [state.submitted ? 'Olá, Morita! Enviei um pedido pelo chat do site.' : 'Olá, Morita! Vim pelo chat do site.'];
   if (state.confirmation) lines.push(...state.confirmation.summary);
-  else if (state.customerMessages.length > 0) lines.push(state.customerMessages.at(-1).slice(0, WHATSAPP_CONTEXT_MAX_LENGTH));
+  else if (!state.submitted && state.customerMessages.length > 0) lines.push(state.customerMessages.at(-1).slice(0, WHATSAPP_CONTEXT_MAX_LENGTH));
   elements.whatsapp.href = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
